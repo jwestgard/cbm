@@ -42,22 +42,22 @@ if __name__ == "__main__":
         Column('address', String),
         Column('website', String(50)),
         Column('other_name', String(50)),
-        Column('abbreviation', String(50)),
+        Column('abbreviation', String(50))
     )
 
     manuscripts_table = Table(
         "manuscripts", metadata,
         Column('id', Integer, primary_key=True),
+        Column('text_type', String(50)),
         Column('excluded', String(50)),
         Column('repo_id', ForeignKey('repositories.id'), nullable=False),
-        Column('notes', String),
-        Column('support', String(50)),
-        Column('extent', String(50)),
-        Column('length', String(50)),
-        Column('numbered_by', String(50)),
         Column('sm_alpha_part', String(50)),
         Column('sm_num_part', Integer),
-        Column('sm_suffix', String(50))
+        Column('sm_suffix', String(50)),
+        Column('support', String(50)),
+        Column('extent', String(50)),
+        Column('numbered_by', String(50)),
+        Column('notes', String)
     )
 
     works_table = Table(
@@ -87,7 +87,7 @@ if __name__ == "__main__":
         Column('dating', String(10)),
         Column('refs', String),
         Column('rawtext', String),
-        Column('notes', String),
+        Column('notes', String)
     )
 
     metadata.create_all(engine)

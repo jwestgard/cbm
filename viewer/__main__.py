@@ -21,15 +21,15 @@ engine = create_engine(f"sqlite+pysqlite:///{DBFILE}", echo=True, future=True)
 class Base(DeclarativeBase):
     pass
 
-metadata = Base.metadata
+metadata_obj = Base.metadata
 registry = Base.registry
 
-works = Table('works', metadata, autoload_with=engine)
-manuscripts = Table('manuscripts', metadata, autoload_with=engine)
-repositories = Table('repositories', metadata, autoload_with=engine)
-countries = Table('countries', metadata, autoload_with=engine)
-cities = Table('cities', metadata, autoload_with=engine)
-entries = Table('entries', metadata, autoload_with=engine)
+works_table = Table('works', metadata_obj, autoload_with=engine)
+manuscripts_table = Table('manuscripts', metadata_obj, autoload_with=engine)
+repositories_table = Table('repositories', metadata_obj, autoload_with=engine)
+countries_table = Table('countries', metadata_obj, autoload_with=engine)
+cities_table = Table('cities', metadata_obj, autoload_with=engine)
+entries_table = Table('entries', metadata_obj, autoload_with=engine)
 
 '''
 registry.map_imperatively(
@@ -49,9 +49,7 @@ registry.map_imperatively(
 @app.route("/works")
 def works_list():
     with engine.connect() as conn:
-        results = conn.execute(
-            select(works)
-            ).fetchall()
+        results = conn.execute(select(works_table)).fetchall()
     return render_template("home.html", works=results)
 
 
@@ -59,10 +57,10 @@ def works_list():
 def single_work(abbreviation):
     with engine.connect() as conn:
         work = conn.execute(
-            select(works).where(works.c.abbreviation == abbreviation)
+            select(works_table).where(works_table.c.abbreviation == abbreviation)
             ).fetchone()
         mss = conn.execute(
-            select(entries).where(entries.c.work_id == work.id)
+            select(entries_table).where(entries_table.c.work_id == work.id)
             ).fetchall()
     return render_template("work.html", work=work, mss=mss)
 
@@ -71,7 +69,15 @@ def single_work(abbreviation):
 def mss_list():
     with engine.connect() as conn:
         results = conn.execute(
-            select(manuscripts)
+                    select(cities_table.c.name.label('city'),
+                           repositories_table.c.name.label('repository'),
+                           manuscripts_table.c.sm_alpha_part.label('sma'),
+                           manuscripts_table.c.sm_num_part.label('smb'),
+                           manuscripts_table.c.sm_suffix.label('smc'))
+                           .select_from(manuscripts_table)
+                           .join(repositories_table)
+                           .join(cities_table)
+                           .order_by('city', 'repository', 'sma', 'smb', 'smc')
             ).fetchall()
     return render_template("manuscripts.html", manuscripts=results)
 
@@ -79,9 +85,7 @@ def mss_list():
 @app.route("/countries")
 def country_list():
     with engine.connect() as conn:
-        results = conn.execute(
-            select(countries)
-            ).fetchall()
+        results = conn.execute(select(countries_table)).fetchall()
     return render_template("countries.html", countries=results)
 
 
@@ -89,7 +93,7 @@ def country_list():
 def city_list(country_id):
     with engine.connect() as conn:
         results = conn.execute(
-            select(cities).where(cities.c.country_id == country_id)
+            select(cities_table).where(cities.c.country_id == country_id)
             ).fetchall()
     return render_template("cities.html", cities=results)
 

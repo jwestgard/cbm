@@ -16,9 +16,11 @@
             <li>
             {{ms.settlement ~ ', ' if ms.settlement else ''}}
             {{ms.repository ~ ', ' if ms.repository else ''}}
-            {{ms.shelfmark}}
+            {{ms.shelfmark}}{{', ' ~ ms.locus if ms.locus else ''}}
+            {%- set parts = [ms.provenance, ms.dating] | select | list -%}
+            {{' (' ~ parts | join(', ') ~ ')' if parts else ''}}
             {% if ms.refs %}
-                <br><i>{{ ms.refs }}</i>
+                <br /><i>{{ ms.refs }}</i>
             {% endif %}
             </li>
         {% endfor %}

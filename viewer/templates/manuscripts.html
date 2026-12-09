@@ -13,7 +13,8 @@
         <ol>
         {% for ms in manuscripts %}
             <li>
-            {{ms.repo_id ~ ', ' if ms.repo_id else ''}}
+            {{ms.city ~ ', ' ~ ms.repository ~ ', ' ~ ms.sma ~ ' ' ~ ms.smb ~ ' ' 
+              ~ ms.smc}}
             </li>
         {% endfor %}
         </ol>
