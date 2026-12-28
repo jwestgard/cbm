@@ -10,6 +10,12 @@ import sys
 
 DBFILE = sys.argv[1]
 
+
+def read_csv(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
 if __name__ == "__main__":
 
     engine = create_engine(f"sqlite+pysqlite:///{DBFILE}", echo=True, future=True)
@@ -93,31 +99,31 @@ if __name__ == "__main__":
     metadata.create_all(engine)
 
     with engine.connect() as conn:
-        countries_data = [row for row in csv.DictReader(open('csv/countries.csv'))]
+        countries_data = read_csv('csv/countries.csv')
         conn.execute(insert(countries_table), countries_data)
         conn.commit()
 
     with engine.connect() as conn:
-        cities_data = [row for row in csv.DictReader(open('csv/cities.csv'))]
+        cities_data = read_csv('csv/cities.csv')
         conn.execute(insert(cities_table), cities_data)
         conn.commit()
 
     with engine.connect() as conn:
-        repositories_data = [row for row in csv.DictReader(open('csv/repositories.csv'))]
+        repositories_data = read_csv('csv/repositories.csv')
         conn.execute(insert(repositories_table), repositories_data)
         conn.commit()
 
     with engine.connect() as conn:
-        mss_data = [row for row in csv.DictReader(open('csv/mss.csv'))]
+        mss_data = read_csv('csv/mss.csv')
         conn.execute(insert(manuscripts_table), mss_data)
         conn.commit()
 
     with engine.connect() as conn:
-        works_data = [row for row in csv.DictReader(open('csv/opera.csv'))]
+        works_data = read_csv('csv/opera.csv')
         conn.execute(insert(works_table), works_data)
         conn.commit()
 
     with engine.connect() as conn:
-        entries_data = [row for row in csv.DictReader(open('csv/entries.csv'))]
+        entries_data = read_csv('csv/entries.csv')
         conn.execute(insert(entries_table), entries_data)
         conn.commit()

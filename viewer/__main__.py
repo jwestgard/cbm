@@ -93,7 +93,7 @@ def country_list():
 def city_list(country_id):
     with engine.connect() as conn:
         results = conn.execute(
-            select(cities_table).where(cities.c.country_id == country_id)
+            select(cities_table).where(cities_table.c.country_id == country_id)
             ).fetchall()
     return render_template("cities.html", cities=results)
 
